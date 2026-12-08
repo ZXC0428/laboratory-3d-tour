@@ -1,0 +1,971 @@
+﻿<!doctype html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>人工智慧暨巨量資料實驗室 3D 導覽</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #10232d;
+            color: #f0f8fa;
+            font: 16px/1.5 "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif
+        }
+
+        header {
+            position: absolute;
+            top: 20px;
+            left: 24px;
+            z-index: 2
+        }
+
+        header small {
+            color: #79d6c7
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 23px
+        }
+
+        aside {
+            position: absolute;
+            top: 115px;
+            left: 24px;
+            width: 280px;
+            background: #102b35ee;
+            padding: 20px;
+            border: 1px solid #41636b;
+            border-radius: 16px
+        }
+
+        h2 {
+            font-size: 21px;
+            margin: 4px 0
+        }
+
+        p {
+            color: #bed2d6
+        }
+
+        button {
+            background: #1c3b45;
+            border: 1px solid #527079;
+            color: white;
+            border-radius: 8px;
+            padding: 9px;
+            margin: 3px;
+            font: inherit;
+            cursor: pointer
+        }
+
+        button:hover {
+            border-color: #53d4b6
+        }
+
+        .primary {
+            background: #53d4b6;
+            color: #06221c;
+            border: 0;
+            font-weight: bold;
+            width: 100%;
+            margin: 8px 0
+        }
+
+        footer {
+            position: absolute;
+            bottom: 15px;
+            left: 24px;
+            color: #c4d5d7;
+            font-size: 13px
+        }
+
+        .control-group { border-top: 1px solid #41636b; padding: 4px 0; }
+        .control-group summary, .demo-panel summary { cursor: pointer; padding: 7px 2px; font-weight: 600; }
+        .control-group summary:focus-visible, .demo-panel summary:focus-visible, button:focus-visible { outline: 2px solid #64e4bf; outline-offset: 2px; }
+        .control-buttons { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px 0 7px; }
+        .help-content { font-size: 14px; line-height: 1.55; padding: 0 2px 6px; }
+        .help-content p { margin: 5px 0 8px; }
+        .demo-panel { border-top: 1px solid #41636b; margin-top: 8px; padding-top: 4px; font-size: 14px; }
+        .demo-panel summary span { color: #a9c5c7; font-size: 12px; font-weight: normal; margin-left: 8px; }
+        .loading-screen { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: #10232ded; text-align: center; }
+        .loading-screen[hidden] { display: none; }
+        .loading-box { max-width: 430px; padding: 22px 26px; border: 1px solid #41636b; border-radius: 16px; background: #102b35; }
+        .loading-box p { margin: 8px 0; }
+        .loading-indicator { width: 32px; height: 32px; margin: 0 auto 12px; border: 3px solid #41636b; border-top-color: #64e4bf; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { .loading-indicator { animation: none; } }
+        .demo-heading, .demo-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+        .demo-heading span { color: #a9c5c7; font-size: 12px; }
+        .demo-row span { color: #b6cbd0; }
+        .demo-row strong { color: #dff8f0; text-align: right; }
+        .demo-steps { padding: 0; margin: 8px 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px; }
+        .demo-steps li { padding: 3px 6px; border-radius: 5px; color: #9cb1b6; background: #213b43; }
+        .demo-steps li.current { color: #072820; background: #64e4bf; font-weight: bold; }
+        #followDemo { margin: 4px 0 0; }
+        aside { max-height: calc(100dvh - 140px); overflow-y: auto; }
+        .equipment-card { position: absolute; z-index: 5; top: 115px; right: 24px; width: min(400px, calc(100vw - 32px)); max-height: calc(100dvh - 145px); overflow-y: auto; background: #102b35f5; border: 1px solid #527079; border-radius: 16px; padding: 20px; box-shadow: 0 14px 36px #0008; } .equipment-card[hidden] { display: none; } .equipment-card .close-card { float: right; margin: -4px 0 6px 8px; padding: 4px 10px; }
+        .equipment-card h3 { font-size: 16px; margin: 0 0 5px; }
+        .equipment-card p { font-size: 14px; margin: 5px 0 10px; }
+        .equipment-card .model { color: #7ee4cb; }
+        .equipment-card img, .equipment-card video { display: block; width: 100%; border-radius: 8px; margin: 7px 0; background: #06141b; }
+        .equipment-card img { max-height: 300px; object-fit: contain; }
+        .equipment-card details { border-top: 1px solid #34535c; padding: 8px 0; }
+        .equipment-card summary { cursor: pointer; font-size: 14px; }
+        .equipment-card video { max-height: 270px; }
+        .world-panel { position: absolute; z-index: 3; right: 24px; top: 100px; width: 218px; border: 1px solid #41636b; border-radius: 12px; background: #102b35ee; padding: 10px 12px; font-size: 14px; }
+        .world-panel summary, .minimap summary { cursor: pointer; font-weight: 600; }
+        .world-note { color: #b7ced1; font-size: 12px; margin: 6px 0; }
+        .world-value { display: flex; justify-content: space-between; gap: 6px; padding: 2px 0; }
+        .minimap { position: absolute; z-index: 3; right: 24px; bottom: 35px; width: 230px; background: #102b35ee; border: 1px solid #41636b; border-radius: 12px; padding: 9px; }
+        .minimap canvas { width: 100%; height: auto; display: block; margin-top: 6px; border-radius: 5px; cursor: pointer; touch-action: manipulation; }
+        .map-buttons { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
+        .map-buttons button { padding: 4px 6px; margin: 0; font-size: 12px; }
+        #sceneHint { position: absolute; z-index: 4; bottom: 65px; left: 50%; transform: translateX(-50%); background: #102b35f2; border: 1px solid #41636b; border-radius: 8px; padding: 5px 10px; pointer-events: none; font-size: 14px; }
+        #sceneHint[hidden] { display: none; }
+        @media(max-width:700px) {
+            aside { max-height: 40dvh; }
+            .world-panel { top: 84px; right: 10px; width: min(155px, calc(50vw - 16px)); padding: 8px; font-size: 12px; }
+            .minimap { top: 84px; left: 10px; right: auto; bottom: auto; width: min(155px, calc(50vw - 16px)); padding: 7px; }
+            .minimap:not([open]) { width: auto; }
+            #sceneHint { bottom: max(48dvh, 90px); max-width: 75vw; white-space: nowrap; }
+            .equipment-card { top: auto; right: 12px; bottom: 36px; left: 12px; width: auto; max-height: 65dvh; padding: 16px; }
+            header {
+                top: 10px;
+                left: 15px
+            }
+
+            aside {
+                top: auto;
+                bottom: max(52px, env(safe-area-inset-bottom));
+                left: 12px;
+                width: calc(100% - 24px);
+                padding: 12px
+            }
+
+            p {
+                margin: 4px 0
+            }
+
+            footer {
+                bottom: 5px;
+                left: 12px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header><small>AI & BIG DATA LABORATORY</small>
+        <h1>人工智慧暨巨量資料實驗室 · 3D 互動導覽</h1>
+    </header>
+    <main id="scene"></main>
+    <aside><small id="tag">實驗室總覽</small>
+        <h2 id="title">探索我們的實驗室</h2>
+        <p id="desc">電腦拖曳旋轉、滾輪縮放；手機單指旋轉、雙指縮放；方向鍵或 WASD 移動畫面，1～4 切換區域。點選設備查看介紹。</p>
+        <details class="control-group" id="helpGuide">
+            <summary>操作說明</summary>
+            <div class="help-content">
+                <p><strong>電腦：</strong>拖曳旋轉、滾輪縮放；按住 WASD 或方向鍵平移視角。</p>
+                <p><strong>手機：</strong>單指拖曳旋轉、雙指縮放。</p>
+                <p><strong>數字鍵快速切換：</strong><br>1：總覽　2：機械手臂<br>3：3D 列印機　4：機房</p>
+                <p>點設備查看介紹；點椅子或電腦可進入座位視角。按「總覽」返回。</p>
+                <p>輸入文字或操作影音時，快捷鍵不會啟用。</p>
+            </div>
+        </details>
+        <details class="control-group" open>
+            <summary>導覽與視角</summary>
+            <div class="control-buttons">
+                <button id="overview">總覽</button><button id="seatView">座位視角</button><button id="fullscreen" aria-pressed="false">進入全螢幕</button><button id="tour" aria-pressed="false">開始導覽</button>
+            </div>
+        </details>
+        <details class="control-group">
+            <summary>設備與作品</summary>
+            <div class="control-buttons">
+                <button id="robot">機械手臂</button><button id="printer">3D 列印機</button><button id="serverRoom">機房</button><button id="sample">作品展示</button>
+            </div>
+        </details>
+        <details class="control-group">
+            <summary>場景控制</summary>
+            <div class="control-buttons">
+                <button id="toggleLabels" aria-pressed="true">隱藏標註</button><button id="soundToggle" aria-pressed="false">開啟音效</button><button id="fridgeToggle" aria-pressed="false">開啟冰箱</button><button id="lighting" aria-pressed="false">切換夜間</button><button id="togglePeople" aria-pressed="true">隱藏人物</button><button id="serverDoor" aria-pressed="false">開啟機房門</button><button id="mainDoor" aria-pressed="false">開啟大門</button><button id="frontScreen" aria-pressed="false">放下前方投影幕</button><button id="leftScreen" aria-pressed="false">放下左側投影幕</button>
+            </div>
+        </details>
+        <details class="control-group" id="demoControls">
+            <summary>設備示範</summary>
+            <button class="primary" id="play">播放積木搬運示範</button>
+            <button id="printDemo">播放 3D 列印示範</button>
+            <span id="printStatus" role="status">列印示範：待命</span>
+            <details class="demo-panel" id="demoDetails">
+                <summary>智慧搬運看板 <span>模擬資料</span></summary>
+                <div id="status" role="status">示範狀態：待命</div>
+                <div class="demo-row"><span>目前步驟</span><strong id="demoPhase">待命</strong></div>
+                <div class="demo-row"><span>辨識結果</span><strong id="demoObject">尚未辨識</strong></div>
+                <div class="demo-row"><span>手臂狀態</span><strong id="demoArm">待命</strong></div>
+                <div class="demo-row"><span>本次完成數</span><strong id="demoCount">0 次</strong></div>
+                <ol class="demo-steps"><li>推送</li><li>辨識</li><li>夾取</li><li>搬運</li><li>放置</li></ol>
+                <button id="followDemo" aria-pressed="true">鏡頭跟隨：開</button>
+            </details>
+        </details>
+    </aside>
+    <section id="equipmentCard" class="equipment-card" aria-live="polite" aria-label="設備介紹" hidden></section>
+    <details class="world-panel" id="worldPanel">
+        <summary>實驗室狀態 · 模擬</summary>
+        <p class="world-note">示意資料，非實際設備狀態</p>
+        <div class="world-value"><span>伺服器數量</span><strong id="serverTotal">4 台</strong></div>
+        <div class="world-value"><span>運行中</span><strong id="serverOnline">4 台</strong></div>
+        <div class="world-value"><span>GPU 使用率</span><strong id="gpuUsage">—</strong></div>
+        <div class="world-value"><span>在席人物</span><strong id="seatCount">—</strong></div>
+        <div class="world-value"><span>今日列印任務</span><strong id="printJobs">0 次</strong></div>
+        <p class="world-note">列印次數僅計本次示範，重新整理歸零。</p>
+    </details>
+    <details class="minimap" id="minimapPanel">
+        <summary>俯視小地圖</summary>
+        <canvas id="minimapCanvas" width="320" height="320" aria-label="實驗室小地圖，點擊區域切換視角"></canvas>
+        <p class="world-note">三角形：目前鏡頭與朝向</p>
+        <div class="map-buttons"><button data-map="overview">總覽</button><button data-map="robot">手臂</button><button data-map="printer">列印機</button><button data-map="serverRoom">機房</button></div>
+    </details>
+    <div id="sceneHint" role="status" hidden></div>
+    <footer>示範動畫 · 場景比例與位置依照片估算 · 未連接實體設備</footer>
+    <div id="loadingScreen" class="loading-screen" role="status" aria-live="polite">
+        <div class="loading-box">
+            <div class="loading-indicator" aria-hidden="true"></div>
+            <strong>正在載入 3D 實驗室</strong>
+            <p id="loadingMessage">請稍候，正在準備場景。</p>
+            <button id="reloadScene" type="button" hidden>重新載入</button>
+        </div>
+    </div>
+    <script>
+        document.getElementById('reloadScene').onclick = () => location.reload();
+        window.labLoadTimer = setTimeout(() => {
+            if (!window.ready) {
+                document.getElementById('loadingMessage').textContent = '載入時間較長，請確認網路連線；也可以重新載入。';
+                document.getElementById('reloadScene').hidden = false;
+            }
+        }, 12000);
+    </script>
+    <script type="text/plain" id="labModule">
+        import * as T from 'three'; import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        const scene = new T.Scene(); scene.background = new T.Color(0x142c35); const camera = new T.PerspectiveCamera(40, innerWidth / innerHeight, .1, 100); camera.position.set(0, 18, 18); const renderer = new T.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = true; document.querySelector('#scene').appendChild(renderer.domElement); const ctrl = new OrbitControls(camera, renderer.domElement); ctrl.target.set(0, 1, 0); ctrl.enableDamping = true; ctrl.maxPolarAngle = Math.PI * .49; ctrl.minDistance = 5; ctrl.maxDistance = 32;
+        const ambientLight = new T.HemisphereLight(0xe4f6ff, 0x586c68, 2); scene.add(ambientLight);
+        let light = new T.DirectionalLight(0xfff0d8, 2); light.position.set(6, 12, 5); light.castShadow = true; scene.add(light);
+        const nightLights = [[-3.6, 2.2, 4.4, 0x67cfff], [6, 1.8, -.5, 0x6baaff], [-2, 2, -9.4, 0x56ff9c]].map(([x, y, z, color]) => {
+            const accent = new T.PointLight(color, 0, 5, 2); accent.position.set(x, y, z); scene.add(accent); return accent;
+        });
+        const mat = c => new T.MeshStandardMaterial({ color: c, roughness: .75 }); const white = mat(0xe6eeeb), wood = mat(0xaa7951), dark = mat(0x202b30), blue = mat(0x7babb8), steel = mat(0x9aabad), green = mat(0x438565), red = mat(0xea6256);
+        function box(x, y, z, w, h, d, m, p = scene) { let o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; p.add(o); return o } function cyl(x, y, z, r, h, m, p = scene) { let o = new T.Mesh(new T.CylinderGeometry(r, r, h, 18), m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o }
+
+        box(0, -.15, .05, 16.5, .3, 14, white);
+        for (let x = -8.25; x <= 8.25; x += .75)box(x, .005, .05, .012, .01, 14, mat(0xaabbb5));
+        for (let z = -5.5; z <= 7; z += .75)box(0, .006, z, 16.5, .01, .012, mat(0xaabbb5));
+        // Upper edge of the plan: machine room on the left, main door on the right.
+        box(-.975, 1.35, -6.95, 11.25, 2.7, .12, wood);
+        // Long whiteboard on the lab-facing wall, with space for TVs on the right.
+        const whiteboardGroup = new T.Group(); scene.add(whiteboardGroup);
+        box(-1.7, 1.75, -6.86, 8.2, 1.55, .07, steel, whiteboardGroup);
+        const boardCanvas = document.createElement('canvas'); boardCanvas.width = 1200; boardCanvas.height = 240;
+        const boardCtx = boardCanvas.getContext('2d'); boardCtx.textAlign = 'center'; boardCtx.fillStyle = '#e5f1ec'; boardCtx.fillRect(0, 0, 1200, 240);
+        boardCtx.fillStyle = '#28665f'; boardCtx.font = 'bold 31px "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif'; boardCtx.fillText('實驗室研究流程 · 示意', 600, 46);
+        boardCtx.font = '26px "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif';
+        boardCtx.fillText('影像  →  YOLO 辨識  →  機械手臂搬運', 600, 105);
+        boardCtx.fillText('文件  →  檢索  →  RAG 問答', 600, 157);
+        boardCtx.fillStyle = '#598780'; boardCtx.font = '19px "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif'; boardCtx.fillText('此內容為功能展示，不代表現場白板內容', 600, 210);
+        const boardTexture = new T.CanvasTexture(boardCanvas);
+        const boardFace = new T.Mesh(new T.PlaneGeometry(8.08, 1.43), new T.MeshBasicMaterial({map: boardTexture}));
+        boardFace.position.set(-1.7, 1.75, -6.805); whiteboardGroup.add(boardFace);
+        // Shared entrance outside the split between lab and server room.
+        box(5.45, -.14, -8, 4.2, .28, 5, white);
+        // Recessed entrance: side returns and a doorway flush with the outer wall.
+        box(6.13, 1.25, -10.45, 2.84, 2.5, .1, white);
+        box(7.27, 1.25, -5.5, .56, 2.5, .1, white);
+        box(7.49, 1.25, -9.3, .12, 2.5, 2.3, white);
+        box(7.49, 1.25, -5.95, .12, 2.5, .8, white);
+        box(7.49, 2.4, -7.25, .12, .2, 1.8, white);
+        // White entry door set back within the alcove, with a dark floor mat.
+        const mainDoor = new T.Group(); mainDoor.position.set(7.35, 0, -8.11); scene.add(mainDoor);
+        box(0, 1.15, .86, .10, 2.3, 1.72, mat(0xe2e1d8), mainDoor);
+        box(-.07, 1.05, 1.61, .05, .12, .12, steel, mainDoor);
+        box(6.67, .018, -7.25, 1.32, .025, 1.6, mat(0x4d5554));
+        let mainDoorOpen = false;
+        function toggleMainDoor() { soundEffect('door'); mainDoorOpen = !mainDoorOpen; const button = document.getElementById('mainDoor'); button.textContent = mainDoorOpen ? '關閉大門' : '開啟大門'; button.setAttribute('aria-pressed', String(mainDoorOpen)); }
+        document.getElementById('mainDoor').onclick = toggleMainDoor;
+        box(7.28, 1.52, -6.24, .04, .28, .16, dark);
+        box(7.28, 1.18, -6.24, .04, .16, .20, mat(0xd9d2bc));
+        const sceneLabels = [];
+        function label(text, x, y, z) { const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 128; const c = canvas.getContext('2d'); c.fillStyle = 'rgba(15,38,48,.88)'; c.fillRect(0, 0, 512, 128); c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = 'bold 58px "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif'; c.fillText(text, 256, 65); const texture = new T.CanvasTexture(canvas); const s = new T.Sprite(new T.SpriteMaterial({ map: texture, depthTest: false })); s.position.set(x, y, z); s.scale.set(2.2, .55, 1); scene.add(s); sceneLabels.push(s) }
+        label('機房', -2.2, 3, -6.7); label('大門', 7.6, 2.9, -7.25);
+
+        // Simplified server room based on the supplied photographs.
+        const serverRoom = new T.Group(); serverRoom.position.z = -1.5; scene.add(serverRoom);
+        box(-.95, -.14, -7.25, 11.3, .28, 3.5, white, serverRoom);
+        for (let x = -6.5; x <= 4.6; x += .7)box(x, .012, -7.25, .012, .012, 3.5, steel, serverRoom);
+        for (let z = -8.95; z <= -5.5; z += .7)box(-.95, .013, z, 11.3, .012, .012, steel, serverRoom);
+        box(-6.55, 1.25, -7.25, .1, 2.5, 3.5, white, serverRoom);
+        // Open end of the server room, reached from the shared entrance.
+        // Wood-trimmed machine-room entrance, as shown in the reference photograph.
+        box(4.65, 1.25, -8.85, .12, 2.5, .3, wood, serverRoom); box(4.65, 1.25, -5.65, .12, 2.5, .3, wood, serverRoom); box(4.65, 2.4, -7.25, .12, .2, 3.3, wood, serverRoom);
+
+
+        // Hinged door in the machine-room entrance.
+        const machineDoor = new T.Group(); machineDoor.position.set(4.65, 0, -8.0); serverRoom.add(machineDoor);
+        box(0, 1.12, .72, .10, 2.24, 1.44, mat(0xab7b53), machineDoor);
+        box(.06, 1.55, .72, .025, .85, .9, mat(0x9dbab7), machineDoor);
+        box(.085, 1.05, 1.29, .08, .13, .06, steel, machineDoor);
+        let machineDoorOpen = false;
+        function toggleMachineDoor() {
+            soundEffect('door'); machineDoorOpen = !machineDoorOpen;
+            const button = document.getElementById('serverDoor');
+            button.textContent = machineDoorOpen ? '關閉機房門' : '開啟機房門';
+            button.setAttribute('aria-pressed', String(machineDoorOpen));
+        }
+        document.getElementById('serverDoor').onclick = toggleMachineDoor;
+        // Open-front racks with server shelves; a clear aisle remains along the back.
+        const rackLedMaterial = new T.MeshStandardMaterial({color:0x6bd68a, emissive:0x35cb70, emissiveIntensity:.4});
+        function rack(x, lightFrame = false, monitor = false) { const g = new T.Group(); g.position.set(x, 0, -8.05); g.rotation.y = Math.PI; serverRoom.add(g); const frame = lightFrame ? mat(0xc8cecb) : dark; box(0, 1.15, 0, 1.45, 2.3, 1.15, frame, g); box(0, 1.15, -.59, 1.24, 2.05, .035, mat(0x101b21), g); for (let i = 0; i < 8; i++) { let y = .35 + i * .23; box(0, y, -.625, 1.08, .16, .06, mat(i % 3 === 0 ? 0x36464b : 0x253238), g); for (let j = 0; j < 5; j++)box(-.43 + j * .12, y, -.66, .075, .09, .015, mat(0x11191c), g); box(.45, y, -.66, .035, .035, .015, rackLedMaterial, g) } if (monitor) { box(0, 1.28, -.67, .85, .48, .06, mat(0x4a707b), g); box(0, .98, -.7, .85, .04, .18, dark, g) } }
+        rack(-4.9, false); rack(-2.85, true); rack(-.8, true); rack(1.25, true, true);
+        // Translucent strip curtains beside the middle racks.
+        const curtainMat = new T.MeshStandardMaterial({ color: 0x83d6c4, transparent: true, opacity: .24, side: T.DoubleSide, depthWrite: false });
+        for (let x = -2.1; x < .1; x += .22)box(x, 1.25, -7.42, .16, 2.4, .025, curtainMat, serverRoom);
+        box(-5.8, 2.2, -8.85, 1.1, .36, .2, white, serverRoom); // air conditioner
+        box(-6.47, 1.2, -7.4, .08, 2.35, .75, mat(0x7d969a), serverRoom);
+        label('機房內部（示意）', -1.6, 3, -8.8); label('機房入口', 4.65, 2.75, -8.6);
+
+        // Two retractable projection screens, initially rolled up.
+        function projectionScreen(x, z, angle) { const g = new T.Group(); g.position.set(x, 2.75, z); g.rotation.y = angle; scene.add(g); box(0, 0, 0, 2.6, .14, .16, steel, g); const panel = box(0, -.02, 0, 2.42, 1.55, .035, white, g); panel.geometry.translate(0, -.775, 0); panel.scale.y = .001; box(0, -.03, .02, 2.43, .05, .04, steel, g); return { group: g, panel, down: false, progress: 0 } }
+        const frontProjection = projectionScreen(.9, -6.6, 0);
+        const leftProjection = projectionScreen(-5.7, -5.6, Math.PI / 4); leftProjection.group.position.y = 3.05; leftProjection.panel.geometry.scale(1, .75, 1);
+        for (const [id, obj, name] of [['frontScreen', frontProjection, '前方'], ['leftScreen', leftProjection, '左側']]) document.getElementById(id).onclick = () => { obj.down = !obj.down; const button = document.getElementById(id); button.textContent = (obj.down ? '收起' : '放下') + name + '投影幕'; button.setAttribute('aria-pressed', String(obj.down)) };
+        // Two televisions at the front right.
+        const displayProfiles = Array.from({length: 4}, () => {
+            const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 256;
+            const texture = new T.CanvasTexture(canvas);
+            return {canvas, ctx: canvas.getContext('2d'), texture, material: new T.MeshBasicMaterial({map: texture})};
+        });
+        let nextDisplayProfile = 0;
+        function addDisplay(parent, width, height, x, y, z) {
+            const screen = new T.Mesh(new T.PlaneGeometry(width, height), displayProfiles[nextDisplayProfile++ % displayProfiles.length].material);
+            screen.position.set(x, y, z); parent.add(screen); return screen;
+        }
+        for (const y of [2.15, 1.12]) { box(3.65, y, -6.76, 1.55, .78, .1, dark); addDisplay(scene, 1.39, .62, 3.65, y, -6.698) }
+
+        // Conveyor in front of the two televisions.
+        const tvConveyor = new T.Group(); tvConveyor.position.set(3.65, 0, -5.86); scene.add(tvConveyor);
+        const beltGreen = mat(0x267b54), beltEdge = mat(0xb7c6c3), beltDark = mat(0x34494a);
+        box(0, .81, 0, 2.35, .12, .66, beltDark, tvConveyor);
+        box(0, .885, 0, 2.23, .035, .57, beltGreen, tvConveyor);
+        for (const z of [-.33, .33]) {
+            box(0, .84, z, 2.45, .13, .06, beltEdge, tvConveyor);
+            box(0, .22, z, 2.1, .045, .045, steel, tvConveyor);
+        }
+        for (const x of [-1.05, 1.05]) {
+            for (const z of [-.27, .27]) {
+                box(x, .42, z, .065, .8, .065, steel, tvConveyor);
+                box(x, .025, z, .14, .05, .14, beltDark, tvConveyor);
+            }
+            box(x, .26, 0, .06, .05, .58, steel, tvConveyor);
+            const roller = cyl(x, .825, 0, .08, .58, beltEdge, tvConveyor);
+            roller.rotation.x = Math.PI / 2;
+        }
+        box(-1.23, .79, 0, .13, .25, .38, beltEdge, tvConveyor);
+
+        function table(x, z, w, d) { box(x, .8, z, w, .12, d, blue); for (let dx of [-w / 2 + .12, w / 2 - .12]) for (let dz of [-d / 2 + .12, d / 2 - .12]) box(x + dx, .4, z + dz, .08, .8, .08, steel) }
+        const workstations = [], seatChairs = [];
+        // Adjustable clamp-on LED desk lamp for each workstation.
+        function deskLamp(parent, leftSide = false) {
+            const lamp = new T.Group(); lamp.position.set(leftSide ? -.64 : .64, 0, -.3); if (leftSide) lamp.scale.x = -1; parent.add(lamp);
+            const lampMetal = mat(0xc9d2d1), lampBlack = mat(0x263338);
+            const lampLight = new T.MeshStandardMaterial({color: 0xf4f7ed, emissive: 0xb7c6b7, emissiveIntensity: .22, roughness: .5});
+            box(0, -.045, 0, .16, .065, .17, lampMetal, lamp);
+            box(.045, -.13, 0, .05, .19, .14, lampMetal, lamp);
+            box(0, -.21, 0, .15, .045, .14, lampMetal, lamp);
+            cyl(0, .48, 0, .035, .95, lampMetal, lamp);
+            const hinge = cyl(0, .97, 0, .055, .07, lampBlack, lamp); hinge.rotation.x = Math.PI / 2;
+            const head = box(-.47, 1.08, 0, .98, .075, .105, lampMetal, lamp); head.rotation.z = -.21;
+            const diffuser = box(-.47, 1.035, .004, .79, .016, .081, lampLight, lamp); diffuser.rotation.z = -.21;
+        }
+        function computer(x, z, angle = 0, dual = false, lampOnLeft = false, showLamp = true) { const g = new T.Group(); workstations.push(g); g.position.set(x, .86, z); g.rotation.y = angle; scene.add(g); for (const offset of dual ? [-.35, .35] : [0]) { const monitor = box(offset, .42, 0, dual ? .64 : .74, .50, .07, dark, g); if (dual && offset < 0) monitor.rotation.y = .25; addDisplay(monitor, (dual ? .64 : .74) * .91, .42, 0, 0, .037); box(offset, .13, 0, .08, .26, .08, steel, g); } box(0, .06, .30, .56, .04, .23, dark, g); if (dual) box(.46, -.48, -.05, .34, .74, .44, dark, g); else box(.50, .25, -.05, .25, .48, .44, dark, g); if (showLamp) deskLamp(g, lampOnLeft) }
+        // Two computer desks on each side, two computers per desk.
+        for (const x of [-6.15, 6.15]) for (const baseZ of [-2.5, 2.25]) { const z = x > 0 && baseZ > 0 ? 1.75 : baseZ; table(x, z, 1.45, 3.8); for (const dz of x < 0 && baseZ > 0 ? [-.8, .8] : [0]) computer(x, z + dz, x < 0 ? -Math.PI / 2 : Math.PI / 2, true, x < 0 && baseZ > 0 && dz < 0) }
+
+        // Grey workstation partitions with blue horizontal panels and aluminium uprights.
+        function partition(x, z) { const g = new T.Group(); g.position.set(x, 0, z); scene.add(g); box(0, .61, 0, .10, 1.22, 3.7, mat(0x9ca4a3), g); box(.057, .73, 0, .018, .28, 3.58, mat(0x4c86c9), g); box(-.057, .73, 0, .018, .28, 3.58, mat(0x4c86c9), g); for (const dz of [-1.82, 0, 1.82]) box(0, .64, dz, .16, 1.3, .09, steel, g); box(0, 1.27, 0, .18, .08, 3.8, steel, g) }
+        const people = []; let peopleVisible = true, activeSeat = null;
+        function addSeatedPerson(chairGroup) {
+            const person = new T.Group(); chairGroup.add(person); people.push(person);
+            person.userData.topic = ['YOLO 影像辨識研究', '感測器資料分析', 'RAG 文件問答研究', '3D 列印作品設計'][ (people.length - 1) % 4 ];
+            const shirt = mat([0x516d9a, 0x69836f, 0xa65f4e, 0x6c6484][people.length % 4]);
+            const skin = mat(0xd1a783), trousers = mat(0x303a46), hair = mat(0x332d2b);
+            box(0, .91, -.02, .34, .43, .21, shirt, person);
+            const head = new T.Mesh(new T.SphereGeometry(.14, 16, 12), skin); head.position.set(0, 1.25, -.02); person.add(head);
+            const cap = new T.Mesh(new T.SphereGeometry(.145, 16, 12, 0, Math.PI * 2, 0, Math.PI * .42), hair); cap.position.set(0, 1.3, -.02); person.add(cap);
+            for (const side of [-1, 1]) {
+                box(side * .11, .56, .13, .13, .12, .35, trousers, person);
+                box(side * .11, .32, .27, .12, .4, .12, trousers, person);
+                box(side * .22, .89, .1, .09, .1, .34, shirt, person);
+            }
+        }
+        document.getElementById('togglePeople').onclick = () => { peopleVisible = !peopleVisible; people.forEach(p => p.visible = peopleVisible && p.parent !== activeSeat); const b = document.getElementById('togglePeople'); b.textContent = peopleVisible ? '隱藏人物' : '顯示人物'; b.setAttribute('aria-pressed', String(peopleVisible)); };
+        function chair(x, z, angle) { const g = new T.Group(); seatChairs.push(g); if (seatChairs.length % 2 === 1) addSeatedPerson(g); g.position.set(x, 0, z); g.rotation.y = angle; scene.add(g); box(0, .51, 0, .5, .12, .5, dark, g); box(0, .82, -.23, .5, .58, .1, dark, g); cyl(0, .28, 0, .05, .45, steel, g); for (const a of [0, Math.PI / 2, Math.PI, 3 * Math.PI / 2]) { const leg = box(Math.sin(a) * .18, .08, Math.cos(a) * .18, .07, .07, .38, steel, g); leg.rotation.y = a } }
+        // Chairs face the computers along each side.
+        for (const x of [-6.15, 6.15]) for (const baseZ of [-2.5, 2.25]) { const z = x > 0 && baseZ > 0 ? 1.75 : baseZ; partition(x < 0 ? x + .83 : x - .83, z); for (const dz of x < 0 && baseZ > 0 ? [-.8, .8] : [0]) chair(x < 0 ? x - 1.2 : x + 1.2, z + dz, x < 0 ? Math.PI / 2 : -Math.PI / 2) }
+        // Two central tables and three sofas.
+        table(-1.65, -.65, 3.3, 2); table(1.85, -.65, 3.3, 2);
+        // Light patterned tablecloth and a few stylised snacks on the central tables.
+        const clothCanvas = document.createElement('canvas'); clothCanvas.width = 256; clothCanvas.height = 256;
+        const clothCtx = clothCanvas.getContext('2d'); clothCtx.fillStyle = '#f3f4ec'; clothCtx.fillRect(0, 0, 256, 256);
+        for (let row = 0; row < 4; row++) for (let col = 0; col < 4; col++) {
+            const x = col * 64 + (row % 2 ? 8 : 0), y = row * 64;
+            clothCtx.fillStyle = (row + col) % 2 ? '#aaccc0' : '#c4ceca';
+            clothCtx.beginPath(); clothCtx.moveTo(x + 8, y + 10); clothCtx.lineTo(x + 36, y + 24); clothCtx.lineTo(x + 25, y + 32); clothCtx.lineTo(x, y + 18); clothCtx.closePath(); clothCtx.fill();
+        }
+        const clothMaterial = new T.MeshStandardMaterial({ map: new T.CanvasTexture(clothCanvas), roughness: .95 });
+        function dressTable(x, z) {
+            box(x, .868, z, 3.33, .018, 2.03, clothMaterial);
+            for (const side of [-1, 1]) {
+                box(x, .735, z + side * 1.012, 3.33, .27, .018, clothMaterial);
+                box(x + side * 1.657, .735, z, .018, .27, 2.03, clothMaterial);
+            }
+        }
+        dressTable(-1.65, -.65); dressTable(1.85, -.65);
+        const snacks = new T.Group(); snacks.position.set(0, .88, -.65); scene.add(snacks);
+        const snackColors = [0xd85440, 0xe7b64c, 0x74a879, 0xe78250, 0x6f9cc1];
+        const packets = [[-2.3,-.3,.12],[-1.85,.1,-.18],[-.9,-.22,.28],[.8,.22,-.25],[1.25,-.2,.1],[2.2,.12,-.15]];
+        packets.forEach(([x,z,angle], i) => {
+            const bag = new T.Group(); bag.position.set(x, .035, z); bag.rotation.y = angle; snacks.add(bag);
+            box(0, .035, 0, .32, .07, .21, mat(snackColors[i % snackColors.length]), bag);
+            box(0, .073, 0, .17, .008, .12, mat(0xf5e8c4), bag);
+        });
+        cyl(-.15, .05, .28, .16, .1, mat(0xe8e2d5), snacks);
+
+        function sofa(x, z, vertical = false) { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = vertical ? -Math.PI / 2 : 0; scene.add(g); box(0, .42, 0, 2.6, .46, .72, dark, g); box(0, .85, .3, 2.6, .62, .16, dark, g); for (let a of [-1.24, 1.24]) box(a, .63, 0, .14, .42, .76, dark, g) }
+        sofa(-1.7, 1.8); sofa(1.7, 1.8); sofa(-4.45, -.3, true);
+        // Meeting table, three computers and equipment at lower edge.
+        table(-1, 4.35, 6.8, 1.35); for (const x of [-1.65, -.35, .95]) { computer(x, 4.3, 0, false, false, false); chair(x, 5.4, Math.PI); }
+        // Tall white cabinet beside the display cupboards.
+        box(5.55, 1.18, 6.58, 1.1, 2.36, .82, mat(0xdde4e0));
+        box(5.55, 1.2, 6.14, .96, 2.17, .04, mat(0xf0f2ee));
+        box(5.85, 1.17, 6.105, .06, .14, .035, dark);
+        // Left-side wall-mounted air conditioner.
+        box(8.18, 1.42, 4.6, .12, 2.84, 2.1, mat(0xe4e9e4));
+        box(8.06, 2.48, 4.6, .23, .4, 1.45, mat(0xf1f3ef));
+        box(7.93, 2.34, 4.6, .025, .05, 1.27, mat(0x99a6a3));
+        // Wooden display cupboards along the wall behind the meeting computers.
+        const cupboard = new T.Group(); cupboard.position.set(-1.06, 0, 6.65); scene.add(cupboard);
+        // The upper section is hollow, with transparent doors and visible contents.
+        box(0, .51, 0, 9.12, 1.02, .72, wood, cupboard);
+        box(0, 2.46, 0, 9.12, .08, .72, wood, cupboard);
+        box(0, 1.74, .34, 9.12, 1.4, .04, mat(0xb18b67), cupboard);
+        const cabinetGlass = new T.MeshStandardMaterial({ color: 0xc5ded9, transparent: true, opacity: .20, roughness: .2, depthWrite: false });
+        const shelfMaterial = mat(0xc2a078), bookColors = [0x5e8092, 0x9b615a, 0xd1bd87, 0x758f77, 0x7182a6];
+        const cableMaterial = mat(0x283638);
+        for (let i = 0; i < 10; i++) {
+            const x = -4.14 + i * .92;
+            box(x, 1.75, -.38, .72, 1.25, .025, cabinetGlass, cupboard);
+            box(x, .55, -.38, .72, .78, .04, mat(0xb78b62), cupboard);
+            box(x + .27, .57, -.41, .035, .08, .035, steel, cupboard);
+            box(x + .27, 1.6, -.41, .025, .09, .025, steel, cupboard);
+            box(x - .42, 1.75, 0, .08, 1.42, .72, wood, cupboard);
+            box(x, 1.64, 0, .78, .045, .62, shelfMaterial, cupboard);
+            if (i % 3 !== 1) {
+                for (let j = 0; j < 5; j++) {
+                    const height = .27 + (j % 3) * .035;
+                    box(x - .28 + j * .11, 1.05 + height / 2, -.03, .09, height, .24, mat(bookColors[(i + j) % bookColors.length]), cupboard);
+                    box(x - .25 + j * .11, 1.665 + height / 2, .03, .09, height, .22, mat(bookColors[(i + j + 2) % bookColors.length]), cupboard);
+                }
+            } else {
+                for (let j = 0; j < 3; j++) {
+                    const coil = new T.Mesh(new T.TorusGeometry(.105 - j * .014, .012, 8, 24), cableMaterial);
+                    coil.position.set(x + .025 * j, 1.21, -.1); cupboard.add(coil);
+                }
+                box(x, 1.735, .02, .42, .14, .3, mat(0x718182), cupboard);
+            }
+        }
+        box(4.52, 1.75, 0, .08, 1.42, .72, wood, cupboard);
+        // Desktop paper printer on a small stand, with scanner lid and paper trays.
+        const paperPrinter = new T.Group(); paperPrinter.position.set(4.15, 0, 6.435); scene.add(paperPrinter);
+        const printerWhite = mat(0xe2e9e6), printerLight = mat(0xf2f5f1), printerDark = mat(0x263238);
+        box(0, .22, 0, 1.04, .44, .94, mat(0xb4c1be), paperPrinter);
+        box(0, .46, 0, 1.1, .08, 1.0, printerDark, paperPrinter);
+        box(0, .69, 0, 1.08, .42, .94, printerWhite, paperPrinter);
+        box(0, .93, .015, 1.02, .08, .88, printerDark, paperPrinter);
+        box(0, .975, .015, .92, .025, .78, mat(0x38484b), paperPrinter);
+        // Front output slot and the visible sheet in the tray.
+        box(0, .73, -.477, .72, .12, .018, printerDark, paperPrinter);
+        box(0, .69, -.56, .62, .025, .22, mat(0xb8c4c0), paperPrinter);
+        box(0, .714, -.55, .46, .012, .17, printerLight, paperPrinter);
+        box(0, .54, -.477, .86, .12, .018, mat(0xc4cfca), paperPrinter);
+        box(.29, .89, -.37, .27, .045, .14, mat(0x394e54), paperPrinter);
+        box(.28, .917, -.37, .14, .008, .075, mat(0x75b7bd), paperPrinter);
+        cyl(.46, .92, -.37, .018, .012, mat(0x62bd86), paperPrinter);
+        const refrigerator = new T.Group(); refrigerator.position.set(6.95, 0, 6.435); scene.add(refrigerator);
+        box(0, .83, .54, 1.15, 1.65, .07, white, refrigerator);
+        for (const x of [-.54, .54]) box(x, .83, 0, .07, 1.65, 1.15, white, refrigerator);
+        for (const y of [.04, .82, 1.61]) box(0, y, 0, 1.15, .07, 1.15, white, refrigerator);
+        const drinkColors = [0x50b9cb, 0xe8ba59, 0x87cb98];
+        for (let i = 0; i < 3; i++) { const bottle = cyl(-.3 + i * .3, 1.01, -.12, .07, .3, mat(drinkColors[i]), refrigerator); }
+        const fridgeDoor = new T.Group(); fridgeDoor.position.set(-.575, 0, -.58); refrigerator.add(fridgeDoor);
+        box(.575, .83, 0, 1.15, 1.65, .08, white, fridgeDoor); box(1.04, .93, -.055, .045, .3, .05, steel, fridgeDoor);
+        let fridgeOpen = false;
+        function toggleFridge() { fridgeOpen = !fridgeOpen; const b = document.getElementById('fridgeToggle'); b.textContent = fridgeOpen ? '關閉冰箱' : '開啟冰箱'; b.setAttribute('aria-pressed', String(fridgeOpen)); soundEffect('door'); }
+        document.getElementById('fridgeToggle').onclick = toggleFridge;
+        label('印表機', 4.15, 1.55, 6.435); label('冰箱', 6.95, 2.1, 6.435);
+        const printer = new T.Group(); printer.position.set(-3.65, .86, 4.35); scene.add(printer);
+        // Tall black frame, round build plate, print head and filament reel.
+        const frameBlack = mat(0x171c20), frameEdge = mat(0x3b4448), filament = mat(0x9956b6);
+        box(0, .09, 0, 1.12, .18, 1.02, frameBlack, printer);
+        box(0, 1.55, 0, 1.12, .1, 1.02, frameBlack, printer);
+        for (const x of [-.5, .5]) for (const z of [-.45, .45]) {
+            box(x, .82, z, .075, 1.47, .075, frameBlack, printer);
+            box(x, .82, z + (z > 0 ? .041 : -.041), .025, 1.37, .01, frameEdge, printer);
+        }
+        cyl(0, .195, 0, .39, .035, frameEdge, printer);
+        cyl(0, .22, 0, .35, .02, mat(0x202f32), printer);
+        const printHead = new T.Group(); printHead.position.set(0, .32, 0); printer.add(printHead);
+        box(0, .1, 0, .18, .14, .18, frameBlack, printHead);
+        box(0, 0, 0, .07, .08, .07, steel, printHead);
+        // Open-top Raspberry Pi enclosure, simplified from the supplied reference.
+        const enclosureMaterial = mat(0x9956b6);
+        function makeEnclosure(parent, width, depth, height) {
+            const tray = new T.Group(); parent.add(tray);
+            const wall = .035, base = .035;
+            box(0, base / 2, 0, width, base, depth, enclosureMaterial, tray);
+            for (const side of [-1, 1]) {
+                box(side * (width - wall) / 2, base + (height - base) / 2, 0, wall, height - base, depth, enclosureMaterial, tray);
+                box(0, base + (height - base) / 2, side * (depth - wall) / 2, width - 2 * wall, height - base, wall, enclosureMaterial, tray);
+            }
+            return tray;
+        }
+        const printObject = makeEnclosure(printer, .48, .36, .11);
+        printObject.position.set(0, .23, 0); printObject.scale.y = .001; printObject.visible = false;
+        function printerRod(a, b, radius, material) {
+            const start = new T.Vector3(...a), end = new T.Vector3(...b), direction = end.clone().sub(start);
+            const rod = new T.Mesh(new T.CylinderGeometry(radius, radius, direction.length(), 8), material);
+            rod.position.copy(start.add(end).multiplyScalar(.5)); rod.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), direction.normalize()); printer.add(rod);
+        }
+        for (const point of [[-.46, 1.19, -.4], [.46, 1.19, -.4], [0, 1.19, .44]]) {
+            printerRod(point, [-.06, .78, 0], .012, frameEdge); printerRod(point, [.06, .78, 0], .012, frameEdge);
+            box(point[0], point[1], point[2], .1, .18, .09, frameEdge, printer);
+        }
+        const spool = new T.Group(); spool.position.set(0, 1.82, 0); printer.add(spool);
+        const winding = cyl(0, 0, 0, .22, .16, filament, spool); winding.rotation.x = Math.PI / 2;
+        for (const z of [-.095, .095]) { const rim = cyl(0, 0, z, .26, .035, frameBlack, spool); rim.rotation.x = Math.PI / 2; }
+        const axle = cyl(0, 0, 0, .055, .22, steel, spool); axle.rotation.x = Math.PI / 2;
+        printerRod([0, 1.72, 0], [.42, 1.5, .35], .008, filament);
+        printerRod([.42, 1.5, .35], [0, .84, 0], .008, filament);
+        box(0, .11, .525, .34, .14, .04, frameEdge, printer);
+        box(0, .11, .55, .25, .075, .012, mat(0x416d80), printer);
+        label('3D 列印機', -3.65, 3.3, 4.35);
+        // A fictional sample model for browsing, independent of print progress.
+        const sampleModel = new T.Group(); sampleModel.position.set(-3.65, .86, 3.28); scene.add(sampleModel);
+        box(0, .035, 0, .8, .07, .64, mat(0xd5d9d4), sampleModel);
+        const samplePiece = new T.Mesh(new T.ConeGeometry(.16, .32, 6), mat(0x65c5b1)); samplePiece.position.y = .23; sampleModel.add(samplePiece);
+        label('其他示範作品', -3.65, 1.5, 3.28);
+
+        const station = new T.Group(); station.position.set(-3.8, 0, -5.3); station.scale.set(.64, .64, .64); scene.add(station);
+        box(0, .65, 0, 3.8, 1.3, 2.2, steel, station); box(0, 1.34, 0, 3.7, .08, 2.1, dark, station); box(-1.1, 1.42, 0, 1.2, .1, .55, steel, station); box(1.15, 1.42, .35, 1.2, .1, .65, green, station); cyl(.1, 1.5, -.35, .32, .27, steel, station);
+        label('機械手臂', -3.8, 2.5, -5.3);
+        const arm = new T.Group(); arm.position.set(.1, 1.65, -.35); station.add(arm); cyl(0, .15, 0, .22, .3, blue, arm); box(0, .67, 0, .22, 1.05, .22, steel, arm); const elbow = new T.Group(); elbow.position.set(0, 1.15, 0); arm.add(elbow); let joint = cyl(0, 0, 0, .2, .3, blue, elbow); joint.rotation.x = Math.PI / 2; box(-.42, 0, 0, .85, .19, .19, steel, elbow); box(-.84, -.18, 0, .14, .38, .14, steel, elbow); box(-.84, -.42, 0, .32, .1, .28, dark, elbow); const block = box(-1.1, 1.55, 0, .22, .22, .22, red, station);
+        const info = { overview: ['實驗室總覽', '探索我們的實驗室', '電腦拖曳旋轉、滾輪縮放；手機單指旋轉、雙指縮放。方向鍵或 WASD 移動，1～4 切換區域。'], robot: ['智慧搬運工作站', '機械手臂與積木', '示範 PLC 推送、YOLO 辨識與手臂搬運。'], printer: ['設備導覽', '3D 列印機', '依照片呈現黑色框架與線材，外觀為簡化示意。'], serverRoom: ['機房導覽', '機房與設備櫃', '依照片呈現機櫃、走道和透明簾；設備數量與尺寸為簡化示意。'], sample: ['作品展示', '其他列印示意作品', '這是一個用來展示作品查看功能的示意模型。'] };
+        const equipmentDetails = {
+            robot: {title:'機械手臂工作站', description:'展示積木推送、YOLO 辨識與機械手臂夾取搬運流程。'},
+            printer: {title:'3D 列印機', description:'實驗室的 3D 列印設備；模型參考現場照片製作。'},
+            serverRoom: {title:'機房設備櫃', description:'機房內設有設備櫃、伺服器與網路設備；配置依照片簡化呈現。'},
+            sample: {title:'其他列印示意作品', description:'這是供展示的簡化模型。列印機內的示範則是紫色樹莓派盒子。'}
+        };
+        function renderEquipment(k) {
+            const card = document.getElementById('equipmentCard'), d = equipmentDetails[k];
+            card.replaceChildren();
+            card.hidden = !d;
+            if (!d) return;
+            const close = document.createElement('button'); close.type = 'button'; close.className = 'close-card'; close.textContent = '關閉'; close.setAttribute('aria-label', '關閉設備介紹'); close.onclick = () => { card.querySelectorAll('video').forEach(v => v.pause()); card.hidden = true; };
+            card.append(close);
+            const title = document.createElement('h3'); title.textContent = d.title;
+            const model = document.createElement('p'); model.className = 'model'; if (d.model) model.textContent = '設備型號：' + d.model;
+            const description = document.createElement('p'); description.textContent = d.description;
+            card.append(title);
+            if (d.model) card.append(model);
+            card.append(description);
+            for (const [caption, source] of d.videos || []) {
+                const details = document.createElement('details'), summary = document.createElement('summary'), video = document.createElement('video');
+                summary.textContent = caption; video.controls = true; video.preload = 'none'; video.playsInline = true; video.src = source;
+                details.append(summary, video); card.append(details);
+            }
+            if (d.videos) { const note = document.createElement('p'); note.textContent = '若影片無法播放，請直接開啟資料夾中的 MOV 原檔。'; card.append(note); }
+        }
+        let dest = new T.Vector3(), target = new T.Vector3(), moving = false; function select(k) { activeSeat = null; people.forEach(p => p.visible = peopleVisible); ctrl.minDistance = 5; renderEquipment(k); let a = info[k]; document.querySelector('#tag').textContent = a[0]; document.querySelector('#title').textContent = a[1]; document.querySelector('#desc').textContent = a[2]; dest.set(...(k === 'robot' ? [-.6, 5, 1] : k === 'printer' ? [-7, 5, 9] : k === 'serverRoom' ? [8, 6, -12.5] : k === 'sample' ? [-7, 3.4, 7] : [0, 18, 18])); target.set(...(k === 'robot' ? [-3.8, .9, -5.3] : k === 'printer' ? [-3.65, 1.5, 4.35] : k === 'serverRoom' ? [-1.6, 1, -8.5] : k === 'sample' ? [-3.65, 1.05, 3.28] : [0, 1, 0])); startFlight() } Object.keys(info).forEach(k => document.getElementById(k).onclick = () => { if (tourActive) stopTour(); select(k); }); let start = 0, playing = false; document.querySelector('#play').onclick = () => { document.getElementById('demoControls').open = true; document.getElementById('demoDetails').open = true; if (tourActive) stopTour(); select('robot'); start = performance.now(); playing = true; demoLastPhase = -1; block.position.set(-1.55, 1.55, -.35); arm.rotation.set(0, 0, 0); elbow.rotation.z = 0; document.getElementById('demoObject').textContent = '尚未辨識'; document.querySelector('#status').textContent = '示範狀態：進行中'; }; let ray = new T.Raycaster(), pointer = new T.Vector2(), down = null; renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]); renderer.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; pointer.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(pointer, camera); const hit = pickInteractive(); if (hit) { if (tourActive) stopTour(); activateInteractive(hit); } });
+        function nearestWorkstation(chair) {
+            return workstations.reduce((best, current) => current.position.distanceToSquared(chair.position) < best.position.distanceToSquared(chair.position) ? current : best, workstations[0]);
+        }
+        function enterSeat(workstation) {
+            if (!workstation) return;
+            renderEquipment('overview');
+            activeSeat = seatChairs.reduce((best, chair) => chair.position.distanceToSquared(workstation.position) < best.position.distanceToSquared(workstation.position) ? chair : best, seatChairs[0]); people.forEach(p => p.visible = peopleVisible && p.parent !== activeSeat);
+            ctrl.minDistance = .2;
+            workstation.updateWorldMatrix(true, false);
+            const eye = workstation.localToWorld(new T.Vector3(0, .52, .95));
+            const look = workstation.localToWorld(new T.Vector3(0, .39, 0));
+            dest.copy(eye); target.copy(look); startFlight();
+            document.querySelector('#tag').textContent = '座位視角';
+            document.querySelector('#title').textContent = '坐下來看看';
+            document.querySelector('#desc').textContent = '拖曳可環看座位周圍；點「總覽」返回，也可再點其他椅子或電腦。';
+        }
+        document.getElementById('seatView').onclick = () => { if (tourActive) stopTour(); enterSeat(workstations[0]); };
+        let followDemo = true, demoLastPhase = -1, demoCompleted = 0;
+        document.getElementById('followDemo').onclick = () => {
+            followDemo = !followDemo;
+            const button = document.getElementById('followDemo');
+            button.textContent = '鏡頭跟隨：' + (followDemo ? '開' : '關');
+            button.setAttribute('aria-pressed', String(followDemo));
+            if (followDemo && playing) demoLastPhase = -1;
+        };
+        function followPhase(phase) {
+            const cameras = [
+                [[-7.1, 3.4, -1.9], [-4.5, 1, -5.3]],
+                [[-6.7, 3.1, -3.0], [-4.5, 1, -5.3]],
+                [[-1.2, 3.8, -2.5], [-3.8, 1.1, -5.3]],
+                [[-1.2, 3.8, -2.5], [-3.8, 1.1, -5.3]],
+                [[-1.2, 3.8, -2.5], [-3.8, 1.1, -5.3]]
+            ];
+            const view = cameras[Math.min(phase, 4)]; ctrl.minDistance = 2; dest.set(...view[0]); target.set(...view[1]); startFlight();
+        }
+        function updateDemo(t) {
+            const s = Math.max(0, (t - start) / 1000);
+            const phase = s < 2.5 ? 0 : s < 4.5 ? 1 : s < 7 ? 2 : s < 11 ? 3 : s < 13 ? 4 : 5;
+            const names = ['PLC 推送積木', 'YOLO 辨識積木', '手臂靠近並夾取', '手臂搬運積木', '放置積木', '搬運完成'];
+            const arms = ['待命', '待命', '夾取中', '搬運中', '放置中', '待命'];
+            if (phase !== demoLastPhase) {
+                demoLastPhase = phase;
+                if (phase === 2) soundEffect('motor');
+                document.getElementById('demoPhase').textContent = names[phase];
+                document.getElementById('demoObject').textContent = phase >= 1 ? '紅色積木（示意）' : '尚未辨識';
+                document.getElementById('demoArm').textContent = arms[phase];
+                document.querySelectorAll('.demo-steps li').forEach((item, index) => item.classList.toggle('current', index === phase));
+                if (followDemo && phase < 5) followPhase(phase);
+                if (phase === 5) {
+                    demoCompleted++;
+                    document.getElementById('demoCount').textContent = demoCompleted + ' 次';
+                    document.querySelector('#status').textContent = '示範狀態：完成';
+                    playing = false;
+                }
+            }
+            const approach = T.MathUtils.clamp((s - 4.5) / 2.5, 0, 1);
+            const carrying = T.MathUtils.clamp((s - 7) / 4, 0, 1);
+            arm.rotation.z = .7 * approach;
+            arm.rotation.y = Math.PI * carrying;
+            elbow.rotation.z = 0;
+            station.updateWorldMatrix(true, true);
+            const gripper = station.worldToLocal(elbow.localToWorld(new T.Vector3(-.84, -.55, 0)));
+            if (s < 4.5) block.position.set(-1.55 + .45 * Math.min(s / 2.5, 1), 1.55, -.35);
+            else if (s < 7) block.position.set(-1.1, 1.55, -.35).lerp(gripper, Math.max(0, (approach - .8) / .2));
+            else if (s < 11) block.position.copy(gripper);
+            else block.position.copy(gripper).lerp(new T.Vector3(1.15, 1.57, .35), T.MathUtils.clamp((s - 11) / 2, 0, 1));
+        }
+        let printing = false, printStarted = 0, tourStarted = 0, tourActive = false, tourLastStep = -1;
+        document.getElementById('printDemo').onclick = () => {
+            if (tourActive) stopTour(); playing = false; document.getElementById('status').textContent = '示範狀態：待命'; select('printer'); printing = true; printStarted = performance.now(); printObject.visible = true;
+            printObject.scale.y = .001; document.getElementById('printStatus').textContent = '列印示範：0%';
+        };
+        function updatePrinting(t) {
+            const progress = T.MathUtils.clamp((t - printStarted) / 16000, 0, 1);
+            printObject.scale.y = Math.max(.001, progress);
+            printHead.position.set(Math.sin(t * .006) * .16, .28 + progress * .11, Math.cos(t * .006) * .12);
+            document.getElementById('printStatus').textContent = '列印示範：' + Math.round(progress * 100) + '%';
+            if (progress >= 1) { printing = false; printJobCount++; updateWorldPanel(performance.now()); document.getElementById('printStatus').textContent = '列印示範：完成'; }
+        }
+        const tourStops = [
+            {label:'入口', eye:[10, 5, -3], at:[6.4, 1, -7.5]},
+            {label:'機械手臂', key:'robot'},
+            {label:'3D 列印機', key:'printer'},
+            {label:'機房', key:'serverRoom'}
+        ];
+        function stopTour() { tourActive = false; const b = document.getElementById('tour'); b.textContent = '開始導覽'; b.setAttribute('aria-pressed', 'false'); }
+        document.getElementById('tour').onclick = () => {
+            if (tourActive) { stopTour(); return; }
+            playing = false; printing = false; document.getElementById('status').textContent = '示範狀態：待命';
+            tourActive = true; tourStarted = performance.now(); tourLastStep = -1;
+            const b = document.getElementById('tour'); b.textContent = '停止導覽'; b.setAttribute('aria-pressed', 'true');
+        };
+        function updateTour(t) {
+            const index = Math.floor((t - tourStarted) / 6000);
+            if (index >= tourStops.length) { stopTour(); document.querySelector('#tag').textContent = '導覽完成'; return; }
+            if (index === tourLastStep) return;
+            tourLastStep = index; const stop = tourStops[index];
+            if (stop.key) select(stop.key);
+            else { select('overview'); dest.set(...stop.eye); target.set(...stop.at); startFlight(); }
+            document.querySelector('#tag').textContent = '實驗室導覽 · ' + stop.label;
+        }
+        let nightMode = false;
+        document.getElementById('lighting').onclick = () => {
+            nightMode = !nightMode; const button = document.getElementById('lighting');
+            scene.background.set(nightMode ? 0x091321 : 0x142c35);
+            ambientLight.intensity = nightMode ? .55 : 2; light.intensity = nightMode ? .45 : 2; nightLights.forEach((accent, index) => accent.intensity = nightMode ? (index === 2 ? 8 : 6) : 0);
+            button.textContent = nightMode ? '切換日間' : '切換夜間'; button.setAttribute('aria-pressed', String(nightMode));
+        };
+        let labelsVisible = true;
+        document.getElementById('toggleLabels').onclick = () => {
+            labelsVisible = !labelsVisible; sceneLabels.forEach(label => label.visible = labelsVisible);
+            const button = document.getElementById('toggleLabels'); button.textContent = labelsVisible ? '隱藏標註' : '顯示標註'; button.setAttribute('aria-pressed', String(labelsVisible));
+        };
+        document.getElementById('fullscreen').onclick = async () => {
+            try {
+                if (document.fullscreenElement) await document.exitFullscreen();
+                else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+                else hint('此瀏覽器不支援全螢幕。');
+            } catch (error) { hint('無法切換全螢幕，請檢查瀏覽器設定。'); }
+        };
+        document.addEventListener('fullscreenchange', () => {
+            const isFull = !!document.fullscreenElement, button = document.getElementById('fullscreen');
+            button.textContent = isFull ? '退出全螢幕' : '進入全螢幕'; button.setAttribute('aria-pressed', String(isFull));
+        });
+        const heldKeys = new Set(); let lastKeyFrame = null;
+        function isTyping(target) { return !!target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT|VIDEO|AUDIO)$/.test(target.tagName)); }
+        document.addEventListener('keydown', event => {
+            if (isTyping(event.target) || event.altKey || event.ctrlKey || event.metaKey) return;
+            const key = event.key.toLowerCase();
+            const shortcuts = {'1':'overview', '2':'robot', '3':'printer', '4':'serverRoom'};
+            if (shortcuts[key] && !event.repeat) { event.preventDefault(); if (tourActive) stopTour(); select(shortcuts[key]); return; }
+            if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(key)) { event.preventDefault(); heldKeys.add(key); }
+        });
+        document.addEventListener('keyup', event => heldKeys.delete(event.key.toLowerCase()));
+        window.addEventListener('blur', () => { heldKeys.clear(); lastKeyFrame = null; });
+        function moveWithKeyboard(t) {
+            if (!heldKeys.size) { lastKeyFrame = null; return; }
+            const dt = lastKeyFrame === null ? 0 : Math.min((t - lastKeyFrame) / 1000, .05); lastKeyFrame = t;
+            const forwardInput = Number(heldKeys.has('w') || heldKeys.has('arrowup')) - Number(heldKeys.has('s') || heldKeys.has('arrowdown'));
+            const rightInput = Number(heldKeys.has('d') || heldKeys.has('arrowright')) - Number(heldKeys.has('a') || heldKeys.has('arrowleft'));
+            if (!forwardInput && !rightInput) return;
+            if (moving) { moving = false; flight = null; } if (tourActive) stopTour();
+            const forward = new T.Vector3(ctrl.target.x - camera.position.x, 0, ctrl.target.z - camera.position.z);
+            if (forward.lengthSq() < 1e-8) forward.set(0, 0, -1); else forward.normalize();
+            const right = new T.Vector3(-forward.z, 0, forward.x);
+            const direction = forward.multiplyScalar(forwardInput).add(right.multiplyScalar(rightInput)).normalize().multiplyScalar(dt * 3);
+            camera.position.add(direction); ctrl.target.add(direction);
+        }
+        // Scene interaction, simulation data and optional synthetic sounds.
+        let flight = null, printJobCount = 0, soundOn = false, audioContext = null, ambientSource = null, motorSource = null, motorGain = null, masterGain = null;
+        let boardClicks = 0, lastBoardClick = 0, hovered = null, lastDashboardTick = -1, lastDisplayTick = -1;
+        const hoverOutline = new T.BoxHelper(station, 0x6ef4c6); hoverOutline.visible = false; hoverOutline.material.depthTest = false; hoverOutline.renderOrder = 9; scene.add(hoverOutline);
+        const sceneHint = document.getElementById('sceneHint');
+        function hint(message) { sceneHint.textContent = message; sceneHint.hidden = false; clearTimeout(hint.timer); hint.timer = setTimeout(() => { sceneHint.hidden = true; }, 2200); }
+        function soundEffect(kind) {
+            if (!soundOn || !audioContext || audioContext.state !== 'running') return;
+            const now = audioContext.currentTime;
+            const osc = audioContext.createOscillator(), gain = audioContext.createGain();
+            osc.type = kind === 'motor' ? 'sawtooth' : kind === 'bell' ? 'sine' : 'triangle';
+            const freq = kind === 'bell' ? 660 : kind === 'door' ? 150 : kind === 'motor' ? 75 : 480;
+            osc.frequency.setValueAtTime(freq, now);
+            if (kind === 'door') osc.frequency.exponentialRampToValueAtTime(100, now + .18);
+            const duration = kind === 'bell' ? .65 : kind === 'motor' ? .65 : .12;
+            gain.gain.setValueAtTime(.0001, now); gain.gain.exponentialRampToValueAtTime(kind === 'motor' ? .025 : .04, now + .02); gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+            osc.connect(gain); gain.connect(masterGain); osc.start(now); osc.stop(now + duration + .03);
+        }
+        function syncMotor(active) {
+            if (active && soundOn && audioContext && audioContext.state === 'running' && !motorSource) {
+                motorSource = audioContext.createOscillator(); motorSource.type = 'sawtooth'; motorSource.frequency.value = 70;
+                motorGain = audioContext.createGain(); motorGain.gain.value = .012; motorSource.connect(motorGain); motorGain.connect(masterGain); motorSource.start();
+            } else if ((!active || !soundOn) && motorSource) {
+                motorSource.stop(); motorSource.disconnect(); motorGain.disconnect(); motorSource = null; motorGain = null;
+            }
+        }
+        function startAmbient() {
+            const length = audioContext.sampleRate * 2, buffer = audioContext.createBuffer(1, length, audioContext.sampleRate), data = buffer.getChannelData(0);
+            for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * .015;
+            ambientSource = audioContext.createBufferSource(); ambientSource.buffer = buffer; ambientSource.loop = true; ambientSource.connect(masterGain); ambientSource.start();
+        }
+        document.getElementById('soundToggle').onclick = async () => {
+            try {
+                if (!audioContext) { const Audio = window.AudioContext || window.webkitAudioContext; if (!Audio) throw new Error('音效不支援'); audioContext = new Audio(); masterGain = audioContext.createGain(); masterGain.gain.value = .45; masterGain.connect(audioContext.destination); }
+                if (!soundOn) { await audioContext.resume(); if (audioContext.state !== 'running') throw new Error('音效尚未啟動'); soundOn = true; startAmbient(); soundEffect('click'); }
+                else { soundOn = false; syncMotor(false); if (ambientSource) { ambientSource.stop(); ambientSource.disconnect(); ambientSource = null; } await audioContext.suspend(); }
+                const button = document.getElementById('soundToggle'); button.textContent = soundOn ? '關閉音效' : '開啟音效'; button.setAttribute('aria-pressed', String(soundOn));
+            } catch (error) { soundOn = false; hint('無法啟用音效，請確認瀏覽器設定。'); }
+        };
+        document.addEventListener('pointerdown', e => { if (e.target.closest('button') && e.target.id !== 'soundToggle') soundEffect('click'); });
+        function startFlight() {
+            const from = camera.position.clone(), to = dest.clone(), middle = from.clone().add(to).multiplyScalar(.5);
+            middle.y = Math.max(from.y, to.y) + Math.min(2, from.distanceTo(to) * .12);
+            flight = { curve: new T.QuadraticBezierCurve3(from, middle, to), fromTarget: ctrl.target.clone(), toTarget: target.clone(), started: performance.now(), duration: T.MathUtils.clamp(from.distanceTo(to) * 120, 900, 2200) };
+            moving = true;
+        }
+        function updateFlight(t) {
+            const f = flight; if (!f) { moving = false; return; }
+            const p = T.MathUtils.clamp((t - f.started) / f.duration, 0, 1), smooth = p * p * (3 - 2 * p);
+            f.curve.getPoint(smooth, camera.position); ctrl.target.lerpVectors(f.fromTarget, f.toTarget, smooth);
+            if (p >= 1) { camera.position.copy(dest); ctrl.target.copy(target); moving = false; flight = null; }
+        }
+        ctrl.addEventListener('start', () => { if (moving) { moving = false; flight = null; } });
+        function visibleInScene(o) { for (let n = o; n && n !== scene; n = n.parent) if (!n.visible) return false; return true; }
+        function interactionOwner(o) {
+            for (let n = o; n && n !== scene; n = n.parent) {
+                if (people.includes(n)) return n;
+                if ([machineDoor, mainDoor, refrigerator, whiteboardGroup, station, printer, sampleModel].includes(n)) return n;
+                if (workstations.includes(n) || seatChairs.includes(n)) return n;
+                if (n === serverRoom) return n;
+            }
+            return null;
+        }
+        function pickInteractive() {
+            ray.setFromCamera(pointer, camera);
+            const hits = ray.intersectObjects([station, printer, serverRoom, mainDoor, refrigerator, whiteboardGroup, sampleModel, ...workstations, ...seatChairs], true);
+            for (const hit of hits) { if (!visibleInScene(hit.object)) continue; const owner = interactionOwner(hit.object); if (owner) return owner; }
+            return null;
+        }
+        function showSceneCard(titleText, bodyText, canvas) {
+            const card = document.getElementById('equipmentCard'); card.replaceChildren(); card.hidden = false;
+            const close = document.createElement('button'); close.className = 'close-card'; close.type = 'button'; close.textContent = '關閉'; close.onclick = () => { card.hidden = true; };
+            const title = document.createElement('h3'); title.textContent = titleText;
+            const body = document.createElement('p'); body.textContent = bodyText; card.append(close, title, body);
+            if (canvas) { const img = document.createElement('img'); img.src = canvas.toDataURL(); img.alt = '實驗室研究流程示意白板'; img.style.cursor = 'pointer'; img.onclick = handleWhiteboard; card.append(img); }
+        }
+        function handleWhiteboard() {
+            const now = performance.now(); boardClicks = now - lastBoardClick < 2200 ? boardClicks + 1 : 1; lastBoardClick = now;
+            showSceneCard('研究流程白板', '內容為示意。連續點擊白板三次可觸發彩蛋。', boardCanvas);
+            if (boardClicks >= 3) { boardClicks = 0; if (soundOn) { soundEffect('bell'); hint('下課鐘聲（示意）'); } else hint('下課鐘聲：請先開啟音效'); }
+        }
+        function activateInteractive(o) {
+            if (people.includes(o)) { showSceneCard('人物研究情境（虛構）', o.userData.topic + '。此人物與研究活動為展示示意。'); return; }
+            if (o === whiteboardGroup) { handleWhiteboard(); return; }
+            if (o === refrigerator) { toggleFridge(); return; }
+            if (o === machineDoor) { toggleMachineDoor(); return; }
+            if (o === mainDoor) { toggleMainDoor(); return; }
+            if (o === sampleModel) { select('sample'); return; }
+            if (workstations.includes(o)) { enterSeat(o); return; }
+            if (seatChairs.includes(o)) { enterSeat(nearestWorkstation(o)); return; }
+            select(o === station ? 'robot' : o === printer ? 'printer' : 'serverRoom');
+        }
+        renderer.domElement.addEventListener('pointermove', e => {
+            if (e.pointerType === 'touch' || e.buttons) { hoverOutline.visible = false; renderer.domElement.style.cursor = ''; return; }
+            const rect = renderer.domElement.getBoundingClientRect(); pointer.set((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1);
+            hovered = pickInteractive(); hoverOutline.visible = !!hovered;
+            if (hovered) hoverOutline.setFromObject(hovered);
+            renderer.domElement.style.cursor = hovered ? 'pointer' : '';
+        });
+        renderer.domElement.addEventListener('pointerleave', () => { hovered = null; hoverOutline.visible = false; renderer.domElement.style.cursor = ''; });
+        function updateWorldPanel(t) {
+            document.getElementById('serverTotal').textContent = '4 台'; document.getElementById('serverOnline').textContent = '4 台';
+            document.getElementById('gpuUsage').textContent = Math.round(37 + 14 * Math.sin(t / 7000) + 6 * Math.sin(t / 2100)) + '%';
+            document.getElementById('seatCount').textContent = people.length + ' 人（模型）'; document.getElementById('printJobs').textContent = printJobCount + ' 次';
+        }
+        function updateDisplays(t) {
+            const profiles = [
+                ['YOLO DETECTION', 'load model()', 'frame -> predict()', 'objects -> coordinates', 'STATUS: SIMULATED'],
+                ['RAG QUESTION ANSWER', '1. load documents', '2. retrieve passages', '3. generate response', 'STATUS: SIMULATED'],
+                ['LAB METRICS', 'GPU  [======    ]', 'CPU  [====      ]', 'RAM  [=======   ]', 'VALUES: SIMULATED'],
+                ['LAB PRESENTATION', 'AI & BIG DATA LAB', 'VISION / ROBOTICS', '3D PRINTING / RAG', 'DEMONSTRATION ONLY']
+            ];
+            displayProfiles.forEach((profile, index) => {
+                const c = profile.ctx, lines = profiles[index];
+                c.fillStyle = nightMode ? '#03160d' : '#0a1c29'; c.fillRect(0, 0, 512, 256);
+                c.fillStyle = nightMode ? '#35e783' : ['#79d8bf', '#99bfff', '#f2c97b', '#d8adff'][index];
+                c.font = 'bold 23px monospace'; c.fillText(lines[0], 20, 38); c.font = '19px monospace';
+                const offset = Math.floor(t / 1800) % (lines.length - 1);
+                for (let i = 0; i < lines.length - 1; i++) c.fillText(lines[1 + (i + offset) % (lines.length - 1)], 20, 86 + i * 34);
+                c.fillStyle = '#b3e9d6'; c.font = '14px monospace'; c.fillText('SIMULATED CONTENT', 20, 235); profile.texture.needsUpdate = true;
+            });
+        }
+        const mapCanvas = document.getElementById('minimapCanvas'), mapCtx = mapCanvas.getContext('2d');
+        const bounds = { left:-8.5, right:8.5, top:-10.5, bottom:7.1 };
+        function mapX(x) { return (x - bounds.left) / (bounds.right - bounds.left) * 320; }
+        function mapZ(z) { return (z - bounds.top) / (bounds.bottom - bounds.top) * 320; }
+        let lastMapView = null;
+        const mapAreas = [{ key:'serverRoom', label:'機房', x:-1.2,z:-8.7,w:10.8,d:3 }, { key:'robot', label:'手臂',x:-3.8,z:-5.25,w:3,d:1.6 }, { key:'printer',label:'列印機',x:-3.65,z:4.35,w:2,d:1.5 }, { key:'overview',label:'實驗室',x:0,z:0,w:6,d:4 }];
+        function drawMap() {
+            if (!document.getElementById('minimapPanel').open) { lastMapView = null; return; }
+            const currentView = [camera.position.x, camera.position.z, ctrl.target.x, ctrl.target.z];
+            if (lastMapView && currentView.every((value, i) => Math.abs(value - lastMapView[i]) < .0001)) return;
+            lastMapView = currentView;
+            const c=mapCtx; c.clearRect(0,0,320,320); c.fillStyle='#102630'; c.fillRect(0,0,320,320); c.fillStyle='#25434a'; c.fillRect(mapX(-8.25),mapZ(-6.95),mapX(8.25)-mapX(-8.25),mapZ(7.05)-mapZ(-6.95));
+            c.font='14px "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif'; c.textAlign='center';
+            for(const area of mapAreas){ c.fillStyle=area.key==='serverRoom'?'#4b6b70':'#34665f'; const x=mapX(area.x-area.w/2),z=mapZ(area.z-area.d/2),w=mapX(area.x+area.w/2)-x,d=mapZ(area.z+area.d/2)-z; c.fillRect(x,z,w,d); c.fillStyle='#ecfff8'; c.fillText(area.label,x+w/2,z+d/2+5); }
+            const x=Math.max(9,Math.min(311,mapX(camera.position.x))), y=Math.max(9,Math.min(311,mapZ(camera.position.z)));
+            const dx=(ctrl.target.x-camera.position.x)/(bounds.right-bounds.left), dz=(ctrl.target.z-camera.position.z)/(bounds.bottom-bounds.top), angle=Math.atan2(dz,dx);
+            c.save(); c.translate(x,y); c.rotate(angle); c.fillStyle='#ffd77b'; c.beginPath(); c.moveTo(10,0); c.lineTo(-7,-6); c.lineTo(-7,6); c.closePath(); c.fill(); c.restore();
+        }
+        function goMap(key) { if (tourActive) stopTour(); select(key); }
+        mapCanvas.addEventListener('click', e => {
+            const r=mapCanvas.getBoundingClientRect(), px=(e.clientX-r.left)/r.width*320, py=(e.clientY-r.top)/r.height*320;
+            const area=mapAreas.find(a => px>=mapX(a.x-a.w/2)&&px<=mapX(a.x+a.w/2)&&py>=mapZ(a.z-a.d/2)&&py<=mapZ(a.z+a.d/2));
+            if(area)goMap(area.key); else hint('點選地圖中的標示區域');
+        });
+        document.querySelectorAll('[data-map]').forEach(b => b.onclick = () => goMap(b.dataset.map));
+        updateWorldPanel(0); updateDisplays(0);
+        function settle(current, target, speed = .08) {
+            const next = current + (target - current) * speed;
+            return Math.abs(target - next) < .001 ? target : next;
+        }
+        function animate(t) {
+            requestAnimationFrame(animate);
+            if (hovered && hoverOutline.visible) hoverOutline.update();
+            fridgeDoor.rotation.y = settle(fridgeDoor.rotation.y, fridgeOpen ? Math.PI / 2 : 0);
+            machineDoor.rotation.y = settle(machineDoor.rotation.y, machineDoorOpen ? -Math.PI / 2 : 0);
+            mainDoor.rotation.y = settle(mainDoor.rotation.y, mainDoorOpen ? -Math.PI / 2 : 0);
+            for (const screen of [frontProjection, leftProjection]) {
+                screen.progress = settle(screen.progress, Number(screen.down));
+                screen.panel.scale.y = Math.max(.001, screen.progress);
+            }
+            rackLedMaterial.emissiveIntensity = (nightMode ? .65 : .25) + .55 * (.5 + .5 * Math.sin(t * .006));
+            people.forEach((person, index) => { person.rotation.z = .018 * Math.sin(t * .0014 + index * 1.7); });
+            if (Math.floor(t / 2500) !== lastDashboardTick) { lastDashboardTick = Math.floor(t / 2500); updateWorldPanel(t); }
+            if (Math.floor(t / 1000) !== lastDisplayTick) { lastDisplayTick = Math.floor(t / 1000); updateDisplays(t); }
+            if (moving) updateFlight(t);
+            if (playing) updateDemo(t);
+            if (printing) updatePrinting(t);
+            if (tourActive) updateTour(t);
+            moveWithKeyboard(t);
+            syncMotor(playing && (demoLastPhase === 2 || demoLastPhase === 3));
+            ctrl.update();
+            drawMap();
+            renderer.render(scene, camera);
+        } window.ready = true; clearTimeout(window.labLoadTimer); document.getElementById('loadingScreen').hidden = true; requestAnimationFrame(animate); addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight) });
+    </script>
+    <script>
+        // HTTP previews use the bundled copy first; file:// starts with the CDN
+        // because browser module security can block local module imports.
+        (async () => {
+            const c = document.createElement('canvas');
+            if (!c.getContext('webgl2') && !c.getContext('webgl')) {
+                clearTimeout(window.labLoadTimer);
+                document.getElementById('loadingMessage').textContent = '此瀏覽器不支援 WebGL，無法顯示 3D 場景。請使用較新版本的瀏覽器。';
+                document.getElementById('reloadScene').hidden = false;
+                return;
+            }
+            const local = { three: './vendor/three/three.module.js', addons: './vendor/three/addons/' };
+            const primary = { three: 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js', addons: 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/' };
+            const fallback = { three: 'https://unpkg.com/three@0.160.0/build/three.module.js', addons: 'https://unpkg.com/three@0.160.0/examples/jsm/' };
+            const sources = location.protocol === 'file:' ? [primary, fallback] : [local, primary, fallback];
+            async function available(source, full) {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 5000);
+                try {
+                    const opts = full ? {signal:controller.signal} : {method:'HEAD', signal:controller.signal};
+                    const responses = await Promise.all([fetch(source.three, opts), fetch(source.addons + 'controls/OrbitControls.js', opts)]);
+                    if (!responses.every(r => r.ok)) return false;
+                    if (!full) return true;
+                    const texts = await Promise.all(responses.map(r => r.text()));
+                    return texts[0].includes('export') && texts[1].includes('OrbitControls');
+                } catch (error) { return false; }
+                finally { clearTimeout(timeout); }
+            }
+            let chosen = null;
+            for (const source of sources) { if (await available(source, source === local)) { chosen = source; break; } }
+            if (!chosen) {
+                clearTimeout(window.labLoadTimer);
+                document.getElementById('loadingMessage').textContent = '無法載入 3D 函式庫，請確認網路連線，或用本機伺服器開啟此資料夾。';
+                document.getElementById('reloadScene').hidden = false;
+                return;
+            }
+            const importMap = document.createElement('script'); importMap.type = 'importmap';
+            importMap.textContent = JSON.stringify({imports: {'three': chosen.three, 'three/addons/': chosen.addons}});
+            document.head.appendChild(importMap);
+            const app = document.createElement('script'); app.type = 'module'; app.textContent = document.getElementById('labModule').textContent;
+            document.body.appendChild(app);
+        })();
+    </script>
+</body>
+
+</html>
