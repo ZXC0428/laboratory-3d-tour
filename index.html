@@ -572,7 +572,7 @@
         const arm = new T.Group(); arm.position.set(.1, 1.65, -.35); station.add(arm); cyl(0, .15, 0, .22, .3, blue, arm); box(0, .67, 0, .22, 1.05, .22, steel, arm); const elbow = new T.Group(); elbow.position.set(0, 1.15, 0); arm.add(elbow); let joint = cyl(0, 0, 0, .2, .3, blue, elbow); joint.rotation.x = Math.PI / 2; box(-.42, 0, 0, .85, .19, .19, steel, elbow); box(-.84, -.18, 0, .14, .38, .14, steel, elbow); box(-.84, -.42, 0, .32, .1, .28, dark, elbow); const block = box(-1.1, 1.55, 0, .22, .22, .22, red, station);
         const info = { overview: ['實驗室總覽', '探索我們的實驗室', '電腦拖曳旋轉、滾輪縮放；手機單指旋轉、雙指縮放。方向鍵或 WASD 移動，1～4 切換區域。'], robot: ['智慧搬運工作站', '機械手臂與積木', '示範 PLC 推送、YOLO 辨識與手臂搬運。'], printer: ['設備導覽', '3D 列印機', '依照片呈現黑色框架與線材，外觀為簡化示意。'], serverRoom: ['機房導覽', '機房與設備櫃', '依照片呈現機櫃、走道和透明簾；設備數量與尺寸為簡化示意。'], sample: ['作品展示', '其他列印示意作品', '這是一個用來展示作品查看功能的示意模型。'] };
         const equipmentDetails = {
-            robot: {title:'機械手臂工作站', description:'展示積木推送、YOLO 辨識與機械手臂夾取搬運流程。'},
+            robot: {title:'機械手臂工作站', description:'展示積木推送、YOLO 辨識與機械手臂夾取搬運流程。', videos:[['積木推送影片','機械手臂-轉.mov'],['機械手臂夾取與放置','機械手臂-夾、放.MOV']]},
             printer: {title:'3D 列印機', description:'實驗室的 3D 列印設備；模型參考現場照片製作。'},
             serverRoom: {title:'機房設備櫃', description:'機房內設有設備櫃、伺服器與網路設備；配置依照片簡化呈現。'},
             sample: {title:'其他列印示意作品', description:'這是供展示的簡化模型。列印機內的示範則是紫色樹莓派盒子。'}
