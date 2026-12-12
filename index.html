@@ -89,6 +89,11 @@
         .control-group summary, .demo-panel summary { cursor: pointer; padding: 7px 2px; font-weight: 600; }
         .control-group summary:focus-visible, .demo-panel summary:focus-visible, button:focus-visible { outline: 2px solid #64e4bf; outline-offset: 2px; }
         .control-buttons { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px 0 7px; }
+        .seat-picker { flex: 1 0 100%; display: flex; flex-direction: column; gap: 6px; padding: 9px 2px 5px; }
+        .seat-picker label { color: #b9d4d7; font-size: 13px; font-weight: 600; }
+        .seat-picker select { width: 100%; min-height: 40px; padding: 8px 34px 8px 12px; border: 1px solid #496d75; border-radius: 8px; background-color: #1b3b45; color: #e6f4f3; font: inherit; cursor: pointer; }
+        .seat-picker select:hover { border-color: #65d5bd; }
+        .seat-picker select:focus-visible { outline: 2px solid #64e4bf; outline-offset: 2px; }
         .help-content { font-size: 14px; line-height: 1.55; padding: 0 2px 6px; }
         .help-content p { margin: 5px 0 8px; }
         .demo-panel { border-top: 1px solid #41636b; margin-top: 8px; padding-top: 4px; font-size: 14px; }
@@ -181,7 +186,7 @@
         <details class="control-group" open>
             <summary>導覽與視角</summary>
             <div class="control-buttons">
-                <button id="overview">總覽</button><button id="seatView">座位視角</button><button id="fullscreen" aria-pressed="false">進入全螢幕</button><button id="tour" aria-pressed="false">開始導覽</button>
+                <button id="overview">總覽</button><button id="seatView">座位視角</button><button id="fullscreen" aria-pressed="false">進入全螢幕</button><button id="tour" aria-pressed="false">開始導覽</button><div class="seat-picker"><label for="seatSelect">選擇座位</label><select id="seatSelect" aria-label="選擇座位視角"><option value="">請選擇座位</option></select></div>
             </div>
         </details>
         <details class="control-group">
@@ -506,10 +511,24 @@
         box(0, .83, .54, 1.15, 1.65, .07, white, refrigerator);
         for (const x of [-.54, .54]) box(x, .83, 0, .07, 1.65, 1.15, white, refrigerator);
         for (const y of [.04, .82, 1.61]) box(0, y, 0, 1.15, .07, 1.15, white, refrigerator);
-        const drinkColors = [0x50b9cb, 0xe8ba59, 0x87cb98];
-        for (let i = 0; i < 3; i++) { const bottle = cyl(-.3 + i * .3, 1.01, -.12, .07, .3, mat(drinkColors[i]), refrigerator); }
-        const fridgeDoor = new T.Group(); fridgeDoor.position.set(-.575, 0, -.58); refrigerator.add(fridgeDoor);
-        box(.575, .83, 0, 1.15, 1.65, .08, white, fridgeDoor); box(1.04, .93, -.055, .045, .3, .05, steel, fridgeDoor);
+        // Freezer above, refrigerator below; drinks sit on the lower shelves.
+        box(0, .43, 0, 1.05, .045, 1.02, white, refrigerator);
+        const drinkColors = [0x50b9cb, 0xe8ba59, 0x87cb98, 0xdf7564, 0x8c92ca, 0xdea969];
+        const drinkCap = mat(0xf2f4ef), drinkLabel = mat(0xf1f0df);
+        for (let i = 0; i < 6; i++) {
+            const x = [-.32, 0, .32][i % 3], bottom = i < 3 ? .455 : .075;
+            const height = i % 2 ? .20 : .24, radius = i % 2 ? .073 : .065;
+            cyl(x, bottom + height / 2, -.18, radius, height, mat(drinkColors[i]), refrigerator);
+            cyl(x, bottom + height * .48, -.18, radius + .002, .06, drinkLabel, refrigerator);
+            cyl(x, bottom + height + .014, -.18, radius * .48, .028, drinkCap, refrigerator);
+        }
+        // Vertically stacked doors, each hinged on the left.
+        const fridgeUpperDoor = new T.Group(); fridgeUpperDoor.position.set(-.575, 0, -.58); refrigerator.add(fridgeUpperDoor);
+        box(.575, 1.225, 0, 1.15, .76, .08, white, fridgeUpperDoor);
+        box(1.035, 1.05, -.055, .045, .20, .05, steel, fridgeUpperDoor);
+        const fridgeLowerDoor = new T.Group(); fridgeLowerDoor.position.set(-.575, 0, -.58); refrigerator.add(fridgeLowerDoor);
+        box(.575, .425, 0, 1.15, .82, .08, white, fridgeLowerDoor);
+        box(1.035, .65, -.055, .045, .20, .05, steel, fridgeLowerDoor);
         let fridgeOpen = false;
         function toggleFridge() { fridgeOpen = !fridgeOpen; const b = document.getElementById('fridgeToggle'); b.textContent = fridgeOpen ? '關閉冰箱' : '開啟冰箱'; b.setAttribute('aria-pressed', String(fridgeOpen)); soundEffect('door'); }
         document.getElementById('fridgeToggle').onclick = toggleFridge;
@@ -561,13 +580,43 @@
         box(0, .11, .55, .25, .075, .012, mat(0x416d80), printer);
         label('3D 列印機', -3.65, 3.3, 4.35);
         // A fictional sample model for browsing, independent of print progress.
-        const sampleModel = new T.Group(); sampleModel.position.set(-3.65, .86, 3.28); scene.add(sampleModel);
+        const sampleModel = new T.Group(); sampleModel.position.set(-2.55, .86, 4.35); scene.add(sampleModel);
         box(0, .035, 0, .8, .07, .64, mat(0xd5d9d4), sampleModel);
         const samplePiece = new T.Mesh(new T.ConeGeometry(.16, .32, 6), mat(0x65c5b1)); samplePiece.position.y = .23; sampleModel.add(samplePiece);
-        label('其他示範作品', -3.65, 1.5, 3.28);
+        label('其他示範作品', -2.55, 1.5, 4.35);
 
         const station = new T.Group(); station.position.set(-3.8, 0, -5.3); station.scale.set(.64, .64, .64); scene.add(station);
         box(0, .65, 0, 3.8, 1.3, 2.2, steel, station); box(0, 1.34, 0, 3.7, .08, 2.1, dark, station); box(-1.1, 1.42, 0, 1.2, .1, .55, steel, station); box(1.15, 1.42, .35, 1.2, .1, .65, green, station); cyl(.1, 1.5, -.35, .32, .27, steel, station);
+        // PLC demonstration model on the robotic workbench.
+        const plcUnit = new T.Group(); plcUnit.position.set(1.06, 1.39, -.72); station.add(plcUnit);
+        const plcBody = mat(0xd7ddda), plcPanel = mat(0x2b3435), plcSlot = mat(0x73817d);
+        box(0, .20, 0, 1.12, .40, .35, plcBody, plcUnit);
+        box(-.20, .21, .18, .64, .28, .018, plcPanel, plcUnit);
+        box(-.47, .19, .194, .055, .16, .012, plcSlot, plcUnit);
+        for (let i = 0; i < 12; i++) {
+            const x = -.47 + i * .085;
+            box(x, .406, -.085, .047, .012, .06, plcSlot, plcUnit);
+            box(x, .406, .075, .047, .012, .06, plcSlot, plcUnit);
+        }
+        for (let i = 0; i < 4; i++) {
+            const indicator = new T.Mesh(new T.SphereGeometry(.012, 8, 6), mat(i < 2 ? 0x73c883 : 0x879491));
+            indicator.position.set(.005 + i * .035, .30, .194); plcUnit.add(indicator);
+        }
+        // Two Raspberry Pi and LCD demonstration kits on the workbench.
+        function raspberryKit(x, z, lcdColor) {
+            const kit = new T.Group(); kit.position.set(x, 1.39, z); station.add(kit);
+            const pcb = mat(0x31825a), chip = mat(0x263332), metal = mat(0xc4cfcc), lcdFrame = mat(0x273c39);
+            box(0, .025, 0, .32, .05, .23, pcb, kit);
+            box(-.03, .061, .01, .09, .025, .09, chip, kit);
+            box(.12, .065, -.045, .07, .05, .085, metal, kit);
+            box(.12, .065, .06, .07, .05, .085, metal, kit);
+            box(-.10, .15, -.075, .19, .15, .035, lcdFrame, kit);
+            const screenMat = new T.MeshStandardMaterial({color:lcdColor, emissive:lcdColor, emissiveIntensity:.28});
+            box(-.10, .15, -.055, .15, .105, .008, screenMat, kit);
+            for (let i=0; i<3; i++) box(-.10, .175-i*.025, -.049, .10-i*.015, .007, .003, metal, kit);
+        }
+        raspberryKit(-1.35, -.73, 0x569d8b);
+        raspberryKit(-.88, -.73, 0x648eb4);
         label('機械手臂', -3.8, 2.5, -5.3);
         const arm = new T.Group(); arm.position.set(.1, 1.65, -.35); station.add(arm); cyl(0, .15, 0, .22, .3, blue, arm); box(0, .67, 0, .22, 1.05, .22, steel, arm); const elbow = new T.Group(); elbow.position.set(0, 1.15, 0); arm.add(elbow); let joint = cyl(0, 0, 0, .2, .3, blue, elbow); joint.rotation.x = Math.PI / 2; box(-.42, 0, 0, .85, .19, .19, steel, elbow); box(-.84, -.18, 0, .14, .38, .14, steel, elbow); box(-.84, -.42, 0, .32, .1, .28, dark, elbow); const block = box(-1.1, 1.55, 0, .22, .22, .22, red, station);
         const info = { overview: ['實驗室總覽', '探索我們的實驗室', '電腦拖曳旋轉、滾輪縮放；手機單指旋轉、雙指縮放。方向鍵或 WASD 移動，1～4 切換區域。'], robot: ['智慧搬運工作站', '機械手臂與積木', '示範 PLC 推送、YOLO 辨識與手臂搬運。'], printer: ['設備導覽', '3D 列印機', '依照片呈現黑色框架與線材，外觀為簡化示意。'], serverRoom: ['機房導覽', '機房與設備櫃', '依照片呈現機櫃、走道和透明簾；設備數量與尺寸為簡化示意。'], sample: ['作品展示', '其他列印示意作品', '這是一個用來展示作品查看功能的示意模型。'] };
@@ -597,23 +646,35 @@
             }
             if (d.videos) { const note = document.createElement('p'); note.textContent = '若影片無法播放，請直接開啟資料夾中的 MOV 原檔。'; card.append(note); }
         }
-        let dest = new T.Vector3(), target = new T.Vector3(), moving = false; function select(k) { activeSeat = null; people.forEach(p => p.visible = peopleVisible); ctrl.minDistance = 5; renderEquipment(k); let a = info[k]; document.querySelector('#tag').textContent = a[0]; document.querySelector('#title').textContent = a[1]; document.querySelector('#desc').textContent = a[2]; dest.set(...(k === 'robot' ? [-.6, 5, 1] : k === 'printer' ? [-7, 5, 9] : k === 'serverRoom' ? [8, 6, -12.5] : k === 'sample' ? [-7, 3.4, 7] : [0, 18, 18])); target.set(...(k === 'robot' ? [-3.8, .9, -5.3] : k === 'printer' ? [-3.65, 1.5, 4.35] : k === 'serverRoom' ? [-1.6, 1, -8.5] : k === 'sample' ? [-3.65, 1.05, 3.28] : [0, 1, 0])); startFlight() } Object.keys(info).forEach(k => document.getElementById(k).onclick = () => { if (tourActive) stopTour(); select(k); }); let start = 0, playing = false; document.querySelector('#play').onclick = () => { document.getElementById('demoControls').open = true; document.getElementById('demoDetails').open = true; if (tourActive) stopTour(); select('robot'); start = performance.now(); playing = true; demoLastPhase = -1; block.position.set(-1.55, 1.55, -.35); arm.rotation.set(0, 0, 0); elbow.rotation.z = 0; document.getElementById('demoObject').textContent = '尚未辨識'; document.querySelector('#status').textContent = '示範狀態：進行中'; }; let ray = new T.Raycaster(), pointer = new T.Vector2(), down = null; renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]); renderer.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; pointer.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(pointer, camera); const hit = pickInteractive(); if (hit) { if (tourActive) stopTour(); activateInteractive(hit); } });
+        let dest = new T.Vector3(), target = new T.Vector3(), moving = false; function select(k) { camera.fov = 40; camera.updateProjectionMatrix(); activeSeat = null; sceneLabels.forEach(label => label.visible = labelsVisible); document.getElementById("seatSelect").value = ""; people.forEach(p => p.visible = peopleVisible); ctrl.minDistance = 5; renderEquipment(k); let a = info[k]; document.querySelector('#tag').textContent = a[0]; document.querySelector('#title').textContent = a[1]; document.querySelector('#desc').textContent = a[2]; dest.set(...(k === 'robot' ? [-.6, 5, 1] : k === 'printer' ? [-7, 5, 9] : k === 'serverRoom' ? [8, 6, -12.5] : k === 'sample' ? [-7, 3.4, 7] : [0, 18, 18])); target.set(...(k === 'robot' ? [-3.8, .9, -5.3] : k === 'printer' ? [-3.65, 1.5, 4.35] : k === 'serverRoom' ? [-1.6, 1, -8.5] : k === 'sample' ? [-2.55, 1.05, 4.35] : [0, 1, 0])); startFlight() } Object.keys(info).forEach(k => document.getElementById(k).onclick = () => { if (tourActive) stopTour(); select(k); }); let start = 0, playing = false; document.querySelector('#play').onclick = () => { document.getElementById('demoControls').open = true; document.getElementById('demoDetails').open = true; if (tourActive) stopTour(); select('robot'); start = performance.now(); playing = true; demoLastPhase = -1; block.position.set(-1.55, 1.55, -.35); arm.rotation.set(0, 0, 0); elbow.rotation.z = 0; document.getElementById('demoObject').textContent = '尚未辨識'; document.querySelector('#status').textContent = '示範狀態：進行中'; }; let ray = new T.Raycaster(), pointer = new T.Vector2(), down = null; renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]); renderer.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; pointer.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(pointer, camera); const hit = pickInteractive(); if (hit) { if (tourActive) stopTour(); activateInteractive(hit); } });
         function nearestWorkstation(chair) {
             return workstations.reduce((best, current) => current.position.distanceToSquared(chair.position) < best.position.distanceToSquared(chair.position) ? current : best, workstations[0]);
         }
-        function enterSeat(workstation) {
+        function enterSeat(workstation, selectedChair = null) {
             if (!workstation) return;
             renderEquipment('overview');
-            activeSeat = seatChairs.reduce((best, chair) => chair.position.distanceToSquared(workstation.position) < best.position.distanceToSquared(workstation.position) ? chair : best, seatChairs[0]); people.forEach(p => p.visible = peopleVisible && p.parent !== activeSeat);
+            activeSeat = selectedChair || seatChairs.reduce((best, chair) => chair.position.distanceToSquared(workstation.position) < best.position.distanceToSquared(workstation.position) ? chair : best, seatChairs[0]); sceneLabels.forEach(label => label.visible = false); document.getElementById("seatSelect").value = String(seatChairs.indexOf(activeSeat)); people.forEach(p => p.visible = peopleVisible && p.parent !== activeSeat);
             ctrl.minDistance = .2;
-            workstation.updateWorldMatrix(true, false);
-            const eye = workstation.localToWorld(new T.Vector3(0, .52, .95));
-            const look = workstation.localToWorld(new T.Vector3(0, .39, 0));
-            dest.copy(eye); target.copy(look); startFlight();
+            // Put the viewpoint at the selected chair and look across the room.
+            const eye = activeSeat.position.clone(); eye.y = 1.52;
+            const direction = workstation.position.clone().sub(activeSeat.position); direction.y = 0;
+            if (direction.lengthSq() < .0001) direction.set(0, 0, -1);
+            direction.normalize();
+            const look = eye.clone().addScaledVector(direction, 4);
+            camera.fov = 60; camera.updateProjectionMatrix();
+            dest.copy(eye); target.copy(look); moving = false; flight = null; camera.position.copy(dest); ctrl.target.copy(target); const wasDamping = ctrl.enableDamping; ctrl.enableDamping = false; ctrl.update(); ctrl.enableDamping = wasDamping;
             document.querySelector('#tag').textContent = '座位視角';
             document.querySelector('#title').textContent = '坐下來看看';
-            document.querySelector('#desc').textContent = '拖曳可環看座位周圍；點「總覽」返回，也可再點其他椅子或電腦。';
+            document.querySelector('#desc').textContent = '拖曳可環看座位周圍；可從選單切換座位，點「總覽」返回。座位視角會暫時隱藏標註。';
         }
+        const seatSelect = document.getElementById('seatSelect');
+        seatChairs.forEach((chair, index) => {
+            const option = document.createElement('option'); option.value = String(index);
+            const location = chair.position.x < -4 ? '左側' : chair.position.x > 4 ? '右側' : '後方';
+            option.textContent = location + '座位 ' + (seatChairs.slice(0, index + 1).filter(c => location === (c.position.x < -4 ? '左側' : c.position.x > 4 ? '右側' : '後方')).length);
+            seatSelect.append(option);
+        });
+        seatSelect.onchange = () => { const chair = seatChairs[Number(seatSelect.value)]; if (seatSelect.value !== '' && chair) { if (tourActive) stopTour(); enterSeat(nearestWorkstation(chair), chair); } };
         document.getElementById('seatView').onclick = () => { if (tourActive) stopTour(); enterSeat(workstations[0]); };
         let followDemo = true, demoLastPhase = -1, demoCompleted = 0;
         document.getElementById('followDemo').onclick = () => {
@@ -708,7 +769,7 @@
         };
         let labelsVisible = true;
         document.getElementById('toggleLabels').onclick = () => {
-            labelsVisible = !labelsVisible; sceneLabels.forEach(label => label.visible = labelsVisible);
+            labelsVisible = !labelsVisible; sceneLabels.forEach(label => label.visible = labelsVisible && !activeSeat);
             const button = document.getElementById('toggleLabels'); button.textContent = labelsVisible ? '隱藏標註' : '顯示標註'; button.setAttribute('aria-pressed', String(labelsVisible));
         };
         document.getElementById('fullscreen').onclick = async () => {
@@ -835,7 +896,7 @@
             if (o === mainDoor) { toggleMainDoor(); return; }
             if (o === sampleModel) { select('sample'); return; }
             if (workstations.includes(o)) { enterSeat(o); return; }
-            if (seatChairs.includes(o)) { enterSeat(nearestWorkstation(o)); return; }
+            if (seatChairs.includes(o)) { enterSeat(nearestWorkstation(o), o); return; }
             select(o === station ? 'robot' : o === printer ? 'printer' : 'serverRoom');
         }
         renderer.domElement.addEventListener('pointermove', e => {
@@ -901,7 +962,8 @@
         function animate(t) {
             requestAnimationFrame(animate);
             if (hovered && hoverOutline.visible) hoverOutline.update();
-            fridgeDoor.rotation.y = settle(fridgeDoor.rotation.y, fridgeOpen ? Math.PI / 2 : 0);
+            fridgeUpperDoor.rotation.y = settle(fridgeUpperDoor.rotation.y, fridgeOpen ? Math.PI / 2 : 0);
+            fridgeLowerDoor.rotation.y = settle(fridgeLowerDoor.rotation.y, fridgeOpen ? Math.PI / 2 : 0);
             machineDoor.rotation.y = settle(machineDoor.rotation.y, machineDoorOpen ? -Math.PI / 2 : 0);
             mainDoor.rotation.y = settle(mainDoor.rotation.y, mainDoorOpen ? -Math.PI / 2 : 0);
             for (const screen of [frontProjection, leftProjection]) {
